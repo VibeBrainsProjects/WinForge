@@ -1,6 +1,3 @@
-# VibeIDE workspace (локальная конфигурация IDE — не для публичного репо)
-.vibe/
-
 # OS
 .DS_Store
 Thumbs.db
