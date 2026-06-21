@@ -40,8 +40,8 @@
 
 Перед установкой WinForge показывает список и ставит только то, что ты отметил:
 
-- по умолчанию открывается **окно с галочками** — кликай мышью по приложениям (один клик = вкл/выкл), есть кнопки **«Выбрать все»**, **«Снять все»**, **«Установить»**, **«Отмена»**;
-- если окно недоступно или запустить с флагом `-Console` — работает **консольный выбор**: стрелки — навигация, `Пробел` — вкл/выкл, `A` — все, `N` — никого, `Enter` — ставить, `Esc` — отмена.
+- по умолчанию открывается **окно с галочками**, приложения **сгруппированы по категориям** — кликай мышью (один клик = вкл/выкл), есть кнопки **«Выбрать все»**, **«Снять все»**, **«Установить»**, **«Отмена»**;
+- если окно недоступно или запустить с флагом `-Console` — работает **консольный выбор** с заголовками категорий: стрелки — навигация, `Пробел` — вкл/выкл, `A` — все, `N` — никого, `Enter` — ставить, `Esc` — отмена.
 
 Флаги запуска:
 
@@ -73,6 +73,7 @@ winforge.cmd -Console    # выбор стрелками/пробелом в к�
 | Поле     | Режим  | Обяз. | Описание                                                        |
 |----------|--------|-------|-----------------------------------------------------------------|
 | `name`   | оба    | нет   | Подпись в логе. Если не задана — берётся `id`.                   |
+| `category`| оба   | нет   | Категория для группировки в окне/консоли выбора.                |
 | `id`     | winget | да*   | Winget Package ID, напр. `Git.Git`. Включает winget-режим.      |
 | `url`    | url    | да*   | Прямая ссылка на установщик `.msi`/`.exe`. Включает url-режим.  |
 | `source` | winget | нет   | Источник winget: `winget` или `msstore`.                        |
@@ -102,7 +103,41 @@ winget search "название"
 
 ## Что в дефолтном списке
 
-20 записей: Git, PowerShell 7, Windows Terminal, VS Code, Node.js LTS, Python 3.14, PHP 8.4, 7-Zip, Notepad++, PowerToys, OneDrive, qBittorrent, Chrome, Yandex Browser, OpenVPN, Telegram, Discord, Claude Code (CLI), Claude Desktop, MAX. Список — это просто стартовый набор, меняй как угодно.
+50 записей, сгруппированы по категориям:
+
+- **Разработка** — Git, PowerShell 7, Windows Terminal, VS Code, Node.js LTS, Python 3.14, PHP 8.4, DevToys
+- **Терминалы** — WezTerm, Tabby, WindTerm
+- **Браузеры** — Google Chrome, Yandex Browser
+- **Мессенджеры** — Telegram, Discord, VK Teams, MAX
+- **Офис** — Easy Office Suite, LibreOffice
+- **PDF** — PDF-XChange Editor, Foxit PDF Reader, Sumatra PDF, Adobe Acrobat Reader
+- **Аудио** — AIMP, foobar2000
+- **Видео** — VLC, MPC-HC, PotPlayer
+- **Кодеки** — K-Lite Codec Pack (Standard)
+- **Скриншоты и запись** — ShareX, Greenshot, Flameshot, OBS Studio, ScreenToGif
+- **Удалённый доступ** — mRemoteNG, Remote Desktop Manager Free, MobaXterm, PuTTY, WinSCP, WinSSHTerm
+- **Утилиты** — 7-Zip, Notepad++, PowerToys, OneDrive, qBittorrent, OpenVPN, Microsoft To Do
+- **AI** — Claude Code (CLI), Claude Desktop, VibeIDE
+
+Список — это стартовый набор, меняй как угодно. Категория задаётся полем `category` (см. выше).
+
+**Git Bash** отдельно ставить не нужно — он входит в установщик Git for Windows (`Git.Git`) и появляется вместе с ним.
+
+**VK Teams** в winget нет — ставится по прямой ссылке на `.msi` с CDN VK (корп-мессенджер VK WorkSpace). В списке уже прописан рабочий `url`, тихая установка через msiexec.
+
+**DevToys и аналоги.** DevToys (`DevToys-app.DevToys`) — оффлайн «швейцарский нож» разработчика (форматтеры, кодеки, конвертеры, генераторы, тестеры RegEx/JSONPath). Полноценных бесплатных desktop-аналогов под winget по сути нет — остальное это веб: CyberChef, it-tools (можно поднять локально), и собственная веб-версия DevToys. Так что в списке он один.
+
+**VibeIDE** ставится прямой ссылкой `releases/latest/download/VibeIDESetup.exe` — она всегда указывает на самый свежий релиз, обновлять манифест на каждую версию не нужно. Установщик на базе VS Code (Inno), ставится тихо (`/VERYSILENT /NORESTART /MERGETASKS=!runcode`).
+
+**Терминалы — тайлинговые.** WezTerm (мультиплексор с панелями, GPU), Tabby (сплит-панели + SSH/serial, передача файлов по Zmodem), WindTerm (комбайн SSH/SFTP/Shell/Telnet + панели + tmux). Все бесплатные/open-source. Сам Windows Terminal (в «Разработке») тоже умеет сплит-панели — `Alt+Shift+D`.
+
+**Комбинированные SSH-решения.** WinSSHTerm — табовый фронтенд, объединяющий PuTTY + WinSCP + X-сервер (поэтому идёт в комплекте с ними). MobaXterm и WindTerm — всё-в-одном: терминал + SFTP + RDP/X11. Termius (`Termius.Termius`) — современный, но фримиум (синхронизация платная), поэтому в дефолт не клал — добавь строкой, если нужен.
+
+**Удалённый доступ — только бесплатные.** mRemoteNG и MobaXterm (Home) — фримиум/freeware без оплаты. У Devolutions взята именно `Devolutions.RemoteDesktopManagerFree` (бесплатная редакция), а не платная `Devolutions.RemoteDesktopManager` (Enterprise, ~400 МБ, тянет .NET). Пакет Free в winget обновляется реже — версия может быть слегка постарше.
+
+**Кодеки на выбор.** В списке стоит K-Lite Standard. Есть и другие варианты — ставь **только один**: `CodecGuide.K-LiteCodecPack.Basic`, `...Standard`, `...Full`, `...Mega` (по нарастанию набора).
+
+**Ещё плееры, если захочешь** (добавь строкой): MusicBee — `StevenMayall.MusicBee`, Winamp — `Winamp.Winamp`, mpv — `stax76.mpvnet`. ID этих не проверял так тщательно, как остальные — перед добавлением сверься через `winget search`.
 
 ## Структура репозитория
 

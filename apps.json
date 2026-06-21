@@ -1,24 +1,66 @@
 {
   "apps": [
-    { "name": "Git",               "id": "Git.Git" },
-    { "name": "PowerShell 7",      "id": "Microsoft.PowerShell" },
-    { "name": "Windows Terminal",  "id": "Microsoft.WindowsTerminal" },
-    { "name": "VS Code",           "id": "Microsoft.VisualStudioCode" },
-    { "name": "Node.js LTS",       "id": "OpenJS.NodeJS.LTS" },
-    { "name": "Python 3.14",       "id": "Python.Python.3.14" },
-    { "name": "PHP 8.4",           "id": "PHP.PHP.8.4" },
-    { "name": "7-Zip",             "id": "7zip.7zip" },
-    { "name": "Notepad++",         "id": "Notepad++.Notepad++" },
-    { "name": "PowerToys",         "id": "Microsoft.PowerToys" },
-    { "name": "OneDrive",          "id": "Microsoft.OneDrive" },
-    { "name": "qBittorrent",       "id": "qBittorrent.qBittorrent" },
-    { "name": "Google Chrome",     "id": "Google.Chrome" },
-    { "name": "Yandex Browser",    "id": "Yandex.Browser" },
-    { "name": "OpenVPN",           "id": "OpenVPNTechnologies.OpenVPN" },
-    { "name": "Telegram",          "id": "Telegram.TelegramDesktop" },
-    { "name": "Discord",           "id": "Discord.Discord" },
-    { "name": "Claude Code (CLI)", "id": "Anthropic.ClaudeCode" },
-    { "name": "Claude Desktop",    "id": "Anthropic.Claude" },
-    { "name": "MAX (мессенджер)",  "url": "https://download.max.ru/win/release/MAX.msi" }
+    { "category": "Разработка",         "name": "Git",                "id": "Git.Git" },
+    { "category": "Разработка",         "name": "PowerShell 7",       "id": "Microsoft.PowerShell" },
+    { "category": "Разработка",         "name": "Windows Terminal",   "id": "Microsoft.WindowsTerminal" },
+    { "category": "Разработка",         "name": "VS Code",            "id": "Microsoft.VisualStudioCode" },
+    { "category": "Разработка",         "name": "Node.js LTS",        "id": "OpenJS.NodeJS.LTS" },
+    { "category": "Разработка",         "name": "Python 3.14",        "id": "Python.Python.3.14" },
+    { "category": "Разработка",         "name": "PHP 8.4",            "id": "PHP.PHP.8.4" },
+    { "category": "Разработка",         "name": "DevToys",            "id": "DevToys-app.DevToys" },
+
+    { "category": "Терминалы",          "name": "WezTerm",            "id": "wez.wezterm" },
+    { "category": "Терминалы",          "name": "Tabby",              "id": "Eugeny.Tabby" },
+    { "category": "Терминалы",          "name": "WindTerm",           "id": "kingToolbox.WindTerm" },
+
+    { "category": "Браузеры",           "name": "Google Chrome",      "id": "Google.Chrome" },
+    { "category": "Браузеры",           "name": "Yandex Browser",     "id": "Yandex.Browser" },
+
+    { "category": "Мессенджеры",        "name": "Telegram",           "id": "Telegram.TelegramDesktop" },
+    { "category": "Мессенджеры",        "name": "Discord",            "id": "Discord.Discord" },
+    { "category": "Мессенджеры",        "name": "VK Teams",           "url": "https://hb.bizmrg.com/vkteams-www/win/x64/vkworkspace.msi" },
+    { "category": "Мессенджеры",        "name": "MAX",                "url": "https://download.max.ru/win/release/MAX.msi" },
+
+    { "category": "Офис",               "name": "Easy Office Suite",  "id": "9N6ZFG245K8J", "source": "msstore" },
+    { "category": "Офис",               "name": "LibreOffice",        "id": "TheDocumentFoundation.LibreOffice" },
+
+    { "category": "PDF",                "name": "PDF-XChange Editor", "id": "TrackerSoftware.PDF-XChangeEditor" },
+    { "category": "PDF",                "name": "Foxit PDF Reader",   "id": "Foxit.FoxitReader" },
+    { "category": "PDF",                "name": "Sumatra PDF",        "id": "SumatraPDF.SumatraPDF" },
+    { "category": "PDF",                "name": "Adobe Acrobat Reader","id": "Adobe.Acrobat.Reader.64-bit" },
+
+    { "category": "Аудио",              "name": "AIMP",               "id": "AIMP.AIMP" },
+    { "category": "Аудио",              "name": "foobar2000",         "id": "PeterPawlowski.foobar2000" },
+
+    { "category": "Видео",              "name": "VLC",                "id": "VideoLAN.VLC" },
+    { "category": "Видео",              "name": "MPC-HC",             "id": "clsid2.mpc-hc" },
+    { "category": "Видео",              "name": "PotPlayer",          "id": "Daum.PotPlayer" },
+
+    { "category": "Кодеки",             "name": "K-Lite Codec Pack (Standard)", "id": "CodecGuide.K-LiteCodecPack.Standard" },
+
+    { "category": "Скриншоты и запись", "name": "ShareX",             "id": "ShareX.ShareX" },
+    { "category": "Скриншоты и запись", "name": "Greenshot",          "id": "Greenshot.Greenshot" },
+    { "category": "Скриншоты и запись", "name": "Flameshot",          "id": "Flameshot.Flameshot" },
+    { "category": "Скриншоты и запись", "name": "OBS Studio",         "id": "OBSProject.OBSStudio" },
+    { "category": "Скриншоты и запись", "name": "ScreenToGif",        "id": "NickeManarin.ScreenToGif" },
+
+    { "category": "Удалённый доступ",   "name": "mRemoteNG",          "id": "mRemoteNG.mRemoteNG" },
+    { "category": "Удалённый доступ",   "name": "Remote Desktop Manager Free", "id": "Devolutions.RemoteDesktopManagerFree" },
+    { "category": "Удалённый доступ",   "name": "MobaXterm",          "id": "Mobatek.MobaXterm" },
+    { "category": "Удалённый доступ",   "name": "PuTTY",              "id": "PuTTY.PuTTY" },
+    { "category": "Удалённый доступ",   "name": "WinSCP",             "id": "WinSCP.WinSCP" },
+    { "category": "Удалённый доступ",   "name": "WinSSHTerm",         "id": "P-StSoftware.WinSSHTerm" },
+
+    { "category": "Утилиты",            "name": "7-Zip",              "id": "7zip.7zip" },
+    { "category": "Утилиты",            "name": "Notepad++",          "id": "Notepad++.Notepad++" },
+    { "category": "Утилиты",            "name": "PowerToys",          "id": "Microsoft.PowerToys" },
+    { "category": "Утилиты",            "name": "OneDrive",           "id": "Microsoft.OneDrive" },
+    { "category": "Утилиты",            "name": "qBittorrent",        "id": "qBittorrent.qBittorrent" },
+    { "category": "Утилиты",            "name": "OpenVPN",            "id": "OpenVPNTechnologies.OpenVPN" },
+    { "category": "Утилиты",            "name": "Microsoft To Do",    "id": "9NBLGGH5R558", "source": "msstore" },
+
+    { "category": "AI",                 "name": "Claude Code (CLI)",  "id": "Anthropic.ClaudeCode" },
+    { "category": "AI",                 "name": "Claude Desktop",     "id": "Anthropic.Claude" },
+    { "category": "AI",                 "name": "VibeIDE",            "url": "https://github.com/VibeBrains/VibeIDE/releases/latest/download/VibeIDESetup.exe", "args": ["/VERYSILENT", "/NORESTART", "/MERGETASKS=!runcode"] }
   ]
 }
