@@ -10,12 +10,16 @@
   Параметры запуска:
     -All       поставить всё без выбора (для автозапуска/CI)
     -Console   принудительно консольный выбор (стрелки/пробел) вместо окна мышью
+    -English   переключить язык Windows на English (en-US) — пакет + интерфейс
+    -Lang xx-XX  переключить язык Windows на указанный BCP-47 код (напр. ru-RU)
 
   Среда: PowerShell 5.1 + Windows 11. Файл должен быть в UTF-8 with BOM.
 #>
 param(
     [switch]$All,
-    [switch]$Console
+    [switch]$Console,
+    [string]$Lang = '',
+    [switch]$English
 )
 
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -28,6 +32,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     $fwd = @()
     if ($All)     { $fwd += '-All' }
     if ($Console) { $fwd += '-Console' }
+    if ($English) { $fwd += '-English' }
+    if ($Lang)    { $fwd += @('-Lang', $Lang) }
     $argLine = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" " + ($fwd -join ' ')
     try {
         Start-Process -FilePath 'powershell.exe' -ArgumentList $argLine -Verb RunAs
@@ -71,9 +77,10 @@ function Select-AppsForm {
     $cats     = @($apps | ForEach-Object { if ($_.category) { [string]$_.category } else { 'Прочее' } } | Select-Object -Unique)
     $listH    = [Math]::Min(($apps.Count * 18 + $cats.Count * 24 + 10), 540)
     $listH    = [Math]::Max($listH, 160)
-    $btnAreaH = 84
+    $btnAreaH = 112
     $clientW  = 460
     $clientH  = $margin + $listH + $btnAreaH
+    $osLangNotEn = -not ((Get-OSUILang) -like 'en*')   # система не на английском -> галочка языка по умолчанию вкл
 
     $form = New-Object System.Windows.Forms.Form
     $form.Text            = "WinForge — выбор приложений"
@@ -117,8 +124,16 @@ function Select-AppsForm {
         [void]$lv.Items.Add($it)
     }
 
-    $rowTopY = $margin + $listH + 6      # ряд «Выбрать все / Снять все»
+    $chkY    = $margin + $listH + 6      # ряд галочки языка
+    $rowTopY = $chkY + 28                # ряд «Выбрать все / Снять все»
     $rowBotY = $rowTopY + 36             # ряд «Установить / Отмена»
+
+    $chkLang = New-Object System.Windows.Forms.CheckBox
+    $chkLang.Text     = "Переключить язык Windows на English (en-US)"
+    $chkLang.AutoSize = $true
+    $chkLang.Checked  = $osLangNotEn     # если система не на английском — включено сразу
+    $chkLang.Location = New-Object System.Drawing.Point($margin, $chkY)
+    $chkLang.Anchor   = $AS::Bottom -bor $AS::Left
 
     $btnAll = New-Object System.Windows.Forms.Button
     $btnAll.Text     = "Выбрать все"
@@ -148,12 +163,14 @@ function Select-AppsForm {
     $btnOk.Anchor       = $AS::Bottom -bor $AS::Right
     $btnOk.DialogResult = [System.Windows.Forms.DialogResult]::OK
 
-    $form.Controls.AddRange(@($lv, $btnAll, $btnNone, $btnOk, $btnCancel))
+    $form.Controls.AddRange(@($lv, $chkLang, $btnAll, $btnNone, $btnOk, $btnCancel))
     $form.AcceptButton = $btnOk
     $form.CancelButton = $btnCancel
 
     $result = $form.ShowDialog()
     if ($result -ne [System.Windows.Forms.DialogResult]::OK) { return @() }
+
+    $script:WinForgeLang = if ($chkLang.Checked) { 'en-US' } else { '' }
 
     $picked = @()
     foreach ($it in $lv.Items) {
@@ -167,6 +184,7 @@ function Select-AppsConsole {
     $sel = New-Object 'bool[]' $apps.Count
     for ($i = 0; $i -lt $sel.Count; $i++) { $sel[$i] = $true }   # по умолчанию выбрано всё
     $cur = 0
+    $langOn = -not ((Get-OSUILang) -like 'en*')                 # система не на английском -> язык по умолчанию вкл
     while ($true) {
         Clear-Host
         Write-Host "WinForge — выбери, что ставить:" -ForegroundColor White
@@ -187,7 +205,9 @@ function Select-AppsConsole {
         }
         $count = (@($sel | Where-Object { $_ })).Count
         Write-Host ""
-        Write-Host "Стрелки - навигация | ПРОБЕЛ - вкл/выкл | A - все | N - никого | ENTER - ставить | ESC - отмена" -ForegroundColor DarkGray
+        $langMark = if ($langOn) { 'ВКЛ' } else { 'ВЫКЛ' }
+        Write-Host ("[L] Язык Windows -> English (en-US): {0}" -f $langMark) -ForegroundColor Yellow
+        Write-Host "Стрелки - навигация | ПРОБЕЛ - вкл/выкл | A - все | N - никого | L - язык | ENTER - ставить | ESC - отмена" -ForegroundColor DarkGray
         Write-Host ("Выбрано: {0} из {1}" -f $count, $apps.Count) -ForegroundColor DarkGray
 
         $key = [Console]::ReadKey($true)
@@ -195,12 +215,16 @@ function Select-AppsConsole {
             'UpArrow'   { if ($cur -gt 0) { $cur-- } else { $cur = $apps.Count - 1 } }
             'DownArrow' { if ($cur -lt $apps.Count - 1) { $cur++ } else { $cur = 0 } }
             'Spacebar'  { $sel[$cur] = -not $sel[$cur] }
-            'Enter'     { return @(for ($i = 0; $i -lt $apps.Count; $i++) { if ($sel[$i]) { $apps[$i] } }) }
+            'Enter'     {
+                $script:WinForgeLang = if ($langOn) { 'en-US' } else { '' }
+                return @(for ($i = 0; $i -lt $apps.Count; $i++) { if ($sel[$i]) { $apps[$i] } })
+            }
             'Escape'    { return @() }
             default {
                 $ch = ([string]$key.KeyChar).ToLower()
                 if     ($ch -eq 'a') { for ($i = 0; $i -lt $sel.Count; $i++) { $sel[$i] = $true } }
                 elseif ($ch -eq 'n') { for ($i = 0; $i -lt $sel.Count; $i++) { $sel[$i] = $false } }
+                elseif ($ch -eq 'l') { $langOn = -not $langOn }
             }
         }
     }
@@ -214,6 +238,50 @@ function Select-Apps {
         catch { Write-Host "Окно недоступно, переключаюсь на консольный выбор..." -ForegroundColor DarkGray }
     }
     return @(Select-AppsConsole -apps $apps)
+}
+
+# ====================== ЯЗЫК СИСТЕМЫ ======================
+
+function Get-OSUILang {
+    try { return [System.Globalization.CultureInfo]::InstalledUICulture.Name } catch { return '' }
+}
+
+function Set-WinForgeLanguage {
+    param([string]$Lang)
+    if ([string]::IsNullOrWhiteSpace($Lang)) { return $false }
+    Write-Host ""
+    Write-Host ("Переключаю язык Windows на {0}..." -f $Lang) -ForegroundColor White
+
+    # 1. Языковой пакет (Windows 11). На Win10/Server командлета может не быть.
+    try {
+        Import-Module LanguagePackManagement -ErrorAction Stop
+        $have = @(Get-InstalledLanguage -ErrorAction SilentlyContinue | ForEach-Object { $_.LanguageId })
+        if ($have -notcontains $Lang) {
+            Write-Host "    ставлю языковой пакет (качается из Windows Update, может занять время)..." -ForegroundColor Cyan
+            Install-Language -Language $Lang -CopyToSettings -ErrorAction Stop | Out-Null
+        } else {
+            Write-Host "    языковой пакет уже установлен" -ForegroundColor DarkGray
+        }
+    } catch {
+        Write-Host "    Install-Language недоступен — пробую назначить язык из уже доступных раскладок." -ForegroundColor DarkYellow
+    }
+
+    # 2. Назначаю язык интерфейса / ввода / региона (каждое — отдельно и безопасно)
+    $okAny = $false
+    try { Set-WinUILanguageOverride -Language $Lang -ErrorAction Stop; $okAny = $true } catch { }
+    try {
+        $list = New-WinUserLanguageList -Language $Lang -ErrorAction Stop
+        Set-WinUserLanguageList -LanguageList $list -Force -ErrorAction Stop; $okAny = $true
+    } catch { }
+    try { Set-SystemPreferredUILanguage -Language $Lang -ErrorAction Stop; $okAny = $true } catch { }
+    try { Set-Culture -CultureInfo $Lang -ErrorAction Stop } catch { }
+
+    if ($okAny) {
+        Write-Host "    Готово. Язык применится после выхода из системы или перезагрузки." -ForegroundColor Green
+        return $true
+    }
+    Write-Host "    Не удалось переключить язык (нужен языковой пакет / Windows 11)." -ForegroundColor Red
+    return $false
 }
 
 # ====================== УСТАНОВКА ======================
@@ -311,6 +379,7 @@ function Invoke-UrlInstall {
 # ====================== ОСНОВНОЙ ПОТОК ======================
 
 # 1. Выбор приложений
+$script:WinForgeLang = ''
 $apps = @(Select-Apps -apps $apps -All:$All -Console:$Console)
 if ($apps.Count -eq 0) {
     Write-Host "Ничего не выбрано — выход." -ForegroundColor Yellow
@@ -364,5 +433,18 @@ $ok  = @($results | Where-Object { $_.Status -eq 'Установлено' }).Cou
 $was = @($results | Where-Object { $_.Status -eq 'Уже стояло' -or $_.Status -eq 'Пропущено' }).Count
 $err = @($results | Where-Object { $_.Status -eq 'Ошибка' }).Count
 Write-Host ("Установлено: {0}    Уже было/пропущено: {1}    Ошибок: {2}" -f $ok, $was, $err) -ForegroundColor Cyan
+
+# 5. Переключение языка системы (флаг -English/-Lang или галочка/тумблер в выборе)
+$langToSet = ''
+if     ($English) { $langToSet = 'en-US' }
+elseif ($Lang)    { $langToSet = $Lang }
+elseif ($script:WinForgeLang) { $langToSet = $script:WinForgeLang }
+
+if ($langToSet) {
+    if (Set-WinForgeLanguage -Lang $langToSet) {
+        $ans = Read-Host "Перезагрузить сейчас, чтобы применить язык? (y/N)"
+        if ($ans -match '^(y|д)') { Restart-Computer -Force }
+    }
+}
 
 Read-Host "`nГотово. Enter для выхода"
