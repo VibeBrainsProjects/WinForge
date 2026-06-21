@@ -1,0 +1,24 @@
+{
+  "apps": [
+    { "name": "Git",               "id": "Git.Git" },
+    { "name": "PowerShell 7",      "id": "Microsoft.PowerShell" },
+    { "name": "Windows Terminal",  "id": "Microsoft.WindowsTerminal" },
+    { "name": "VS Code",           "id": "Microsoft.VisualStudioCode" },
+    { "name": "Node.js LTS",       "id": "OpenJS.NodeJS.LTS" },
+    { "name": "Python 3.14",       "id": "Python.Python.3.14" },
+    { "name": "PHP 8.4",           "id": "PHP.PHP.8.4" },
+    { "name": "7-Zip",             "id": "7zip.7zip" },
+    { "name": "Notepad++",         "id": "Notepad++.Notepad++" },
+    { "name": "PowerToys",         "id": "Microsoft.PowerToys" },
+    { "name": "OneDrive",          "id": "Microsoft.OneDrive" },
+    { "name": "qBittorrent",       "id": "qBittorrent.qBittorrent" },
+    { "name": "Google Chrome",     "id": "Google.Chrome" },
+    { "name": "Yandex Browser",    "id": "Yandex.Browser" },
+    { "name": "OpenVPN",           "id": "OpenVPNTechnologies.OpenVPN" },
+    { "name": "Telegram",          "id": "Telegram.TelegramDesktop" },
+    { "name": "Discord",           "id": "Discord.Discord" },
+    { "name": "Claude Code (CLI)", "id": "Anthropic.ClaudeCode" },
+    { "name": "Claude Desktop",    "id": "Anthropic.Claude" },
+    { "name": "MAX (мессенджер)",  "url": "https://download.max.ru/win/release/MAX.msi" }
+  ]
+}

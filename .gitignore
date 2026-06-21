@@ -1,0 +1,15 @@
+# VibeIDE workspace (локальная конфигурация IDE — не для публичного репо)
+.vibe/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# PowerShell
+*.log
+
+# Downloads / installers (если вдруг скачаются локально)
+*.msi
+*.exe
+*.iso
